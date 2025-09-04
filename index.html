@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave of Absence Form - Ekiti State University</title>
+    
+    <!-- Add this before your <script> tag -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-group input:required:invalid {
+            border-color: #e74c3c;
+        }
+
+        .form-group input:required:valid {
+            border-color: #27ae60;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(149, 165, 166, 0.3);
+        }
+
+        #output {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e1e8ed;
+            display: none;
+        }
+
+        /* PDF-specific styling for formal document appearance - Single page layout */
+        #output.pdf-mode {
+            border-radius: 0;
+            box-shadow: none;
+            border: 1px solid #000;
+            padding: 40px 50px;
+            margin: 0;
+            background: white;
+            font-family: 'Times New Roman', serif;
+            line-height: 1.3;
+            width: 210mm; /* A4 width */
+            min-height: 297mm; /* A4 height */
+            max-height: 297mm; /* Ensure single page */
+            overflow: hidden;
+        }
+
+        #output.pdf-mode .header {
+            background: white;
+            color: #000;
+            padding: 0;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 1px solid #000;
+            padding-bottom: 10px;
+        }
+
+        #output.pdf-mode .header h1 {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #output.pdf-mode .header p {
+            font-size: 10px;
+            opacity: 1;
+            margin: 0;
+        }
+
+        #output.pdf-mode .letter-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #000;
+        }
+
+        #output.pdf-mode .letter-header .left, 
+        #output.pdf-mode .letter-header .right {
+            width: 48%;
+        }
+
+        #output.pdf-mode .letter-header p {
+            line-height: 1.2;
+            color: #000;
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        #output.pdf-mode .letter-header strong {
+            color: #000;
+            font-weight: bold;
+        }
+
+        #output.pdf-mode .letter-title {
+            text-align: center;
+            margin: 15px 0;
+            padding: 8px 0;
+            background: white;
+            border: none;
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+        }
+
+        #output.pdf-mode .letter-title h2 {
+            color: #000;
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 1.2;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        #output.pdf-mode .letter-body {
+            line-height: 1.3;
+            color: #000;
+            font-size: 10px;
+            margin: 15px 0;
+            text-align: justify;
+        }
+
+        #output.pdf-mode .letter-body p {
+            margin-bottom: 8px;
+            text-indent: 15px;
+        }
+
+        #output.pdf-mode .letter-body p:first-child {
+            text-indent: 0;
+        }
+
+        #output.pdf-mode .signature-section {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: none;
+        }
+
+        #output.pdf-mode .signature-section p {
+            font-size: 10px;
+            color: #000;
+            margin-bottom: 5px;
+        }
+
+        #output.pdf-mode .signature-line {
+            margin-top: 15px;
+            text-align: left;
+            color: #000;
+            font-size: 10px;
+        }
+
+        #output.pdf-mode .download-section {
+            display: none;
+        }
+
+        .letter-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .letter-header .left, .letter-header .right {
+            width: 48%;
+        }
+
+        .letter-header p {
+            line-height: 1.6;
+            color: #2c3e50;
+        }
+
+        .letter-header strong {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .letter-title {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+
+        .letter-title h2 {
+            color: #2c3e50;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .letter-body {
+            line-height: 1.8;
+            color: #2c3e50;
+            font-size: 1.05rem;
+            margin: 30px 0;
+        }
+
+        .letter-body p {
+            margin-bottom: 20px;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .signature-line {
+            margin-top: 20px;
+            text-align: center;
+            color: #7f8c8d;
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .letter-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .letter-header .left, .letter-header .right {
+                width: 100%;
+            }
+            
+            #output {
+                padding: 20px;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Leave of Absence Form</h1>
+            <p>Ekiti State University - Student Portal</p>
+        </div>
+        
+        <div class="form-section">
+            <form id="leaveForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="matric">Matric Number</label>
+                        <input type="text" id="matric" name="matric" required placeholder="Enter your matric number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="faculty">Faculty</label>
+                        <input type="text" id="faculty" name="faculty" required placeholder="e.g., Faculty of Science">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <input type="text" id="department" name="department" required placeholder="e.g., Computer Science">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="level">Level</label>
+                        <input type="text" id="level" name="level" required placeholder="e.g., 300 Level">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="start_date">Absence Start Date</label>
+                        <input type="date" id="start_date" name="start_date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="returning_date">Returning Date</label>
+                        <input type="date" id="returning_date" name="returning_date" required>
+                    </div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">Generate Letter Preview</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container" id="output" style="display:none;">
+        <div class="header">
+            <h1>Leave of Absence Letter</h1>
+            <p>Official Document - Ekiti State University</p>
+        </div>
+        
+        <div class="form-section">
+            <div class="letter-header">
+                <div class="left">
+                    <p><strong>Thro:</strong><br>
+                    Head of Department,<br>
+                    <span id="out_department_header"></span> Department,<br>
+                    <span id="out_faculty_header"></span> Faculty,<br>
+                    Ekiti State University,<br>
+                    Ado Ekiti.</p>
+                    <br>
+                    <p><strong>To:</strong><br>
+                    Dean of the Faculty of <span id="out_faculty_dean"></span>,<br>
+                    Ekiti State University,<br>
+                    Ado Ekiti.</p>
+                    <br>
+                    <p><strong>To:</strong><br>
+                    The Vice Chancellor,<br>
+                    Ekiti State University,<br>
+                    Ado Ekiti.</p>
+                </div>
+                <div class="right">
+                    <p>
+                        <span id="out_name_header"></span><br>
+                        Matric No: <span id="out_matric_header"></span><br>
+                        <span id="out_department_right"></span> Department,<br>
+                        Ekiti State University,<br>
+                        Ado Ekiti.<br>
+                        <span id="out_date"></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="letter-title">
+                <h2>
+                    REQUEST FOR LEAVE OF ABSENCE FOR 
+                    <span id="out_start_session"></span> SECOND SEMESTER AND 
+                    <span id="out_returning_session_title"></span> FIRST SEMESTER ACADEMIC SESSIONS 
+                    TO RESUME <span id="out_returning_session"></span> SECOND SEMESTER ACADEMIC SESSION
+                </h2>
+            </div>
+
+            <div class="letter-body">
+                <p><strong>Dear Sir/Ma,</strong></p>
+                
+                <p>
+                    I, <span id="out_name_body"></span>, with matric No: <span id="out_matric_body"></span>,
+                    <span id="out_level"></span> level student in <span id="out_department_body"></span> Department,
+                    Faculty of <span id="out_faculty_body"></span>, humbly request for leave of absence for
+                    <span id="out_start_session_body"></span> due to my financial issues which made me unable to do the examinations. 
+                    I was unable to pay for this academic session's tuition fee due to my financial challenges.
+                </p>
+                
+                <p>
+                    I hope to resume by next academic session <span id="out_returning_session_body"></span>.
+                </p>
+                
+                <p>
+                    I will be looking forward to your approval soonest.
+                </p>
+                
+                <p>Thanks.</p>
+            </div>
+
+            <div class="signature-section">
+                <p><strong>Yours faithfully,</strong></p>
+                <p>
+                    <span id="out_name_signature"></span><br>
+                    <span id="out_matric_signature"></span>
+                </p>
+                <div class="signature-line">
+                    <p>_________________________<br>Student Signature</p>
+                </div>
+            </div>
+
+            <div class="download-section">
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Generating PDF...</p>
+                </div>
+                <button id="downloadBtn" class="btn btn-secondary">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById("leaveForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const formData = new FormData(e.target);
+
+        const startDate = new Date(formData.get("start_date"));
+        const returningDate = new Date(formData.get("returning_date"));
+        const startYear = startDate.getFullYear();
+        const returningYear = returningDate.getFullYear();
+
+        // Populate header
+        document.getElementById("out_department_header").textContent = formData.get("department");
+        document.getElementById("out_faculty_header").textContent = formData.get("faculty");
+        document.getElementById("out_faculty_dean").textContent = formData.get("faculty");
+        document.getElementById("out_name_header").textContent = formData.get("name");
+        document.getElementById("out_matric_header").textContent = formData.get("matric");
+        document.getElementById("out_department_right").textContent = formData.get("department");
+        document.getElementById("out_date").textContent = startDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+        // Populate body
+        document.getElementById("out_name_body").textContent = formData.get("name");
+        document.getElementById("out_matric_body").textContent = formData.get("matric");
+        document.getElementById("out_level").textContent = formData.get("level");
+        document.getElementById("out_department_body").textContent = formData.get("department");
+        document.getElementById("out_faculty_body").textContent = formData.get("faculty");
+        document.getElementById("out_start_session").textContent = startYear;
+        document.getElementById("out_returning_session_title").textContent = returningYear;
+        document.getElementById("out_start_session_body").textContent = `${startYear}/${startYear+1}`;
+        document.getElementById("out_returning_session").textContent = returningYear;
+        document.getElementById("out_returning_session_body").textContent = `${returningYear}/${returningYear+1}`;
+
+        // Signature
+        document.getElementById("out_name_signature").textContent = formData.get("name");
+        document.getElementById("out_matric_signature").textContent = formData.get("matric");
+
+        document.getElementById("output").style.display = "block";
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", function(){
+        const loading = document.getElementById("loading");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const output = document.getElementById("output");
+        
+        // Show loading state
+        loading.style.display = "block";
+        downloadBtn.style.display = "none";
+        
+        // Apply formal PDF styling
+        output.classList.add("pdf-mode");
+        
+        html2canvas(output, { 
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            width: 794, // A4 width in pixels at 96 DPI (210mm)
+            height: 1123 // A4 height in pixels at 96 DPI (297mm)
+        }).then(canvas => {
+            const imgData = canvas.toDataURL("image/png");
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF("p", "mm", "a4");
+
+            const pageWidth = 210; // A4 width in mm
+            const pageHeight = 297; // A4 height in mm
+
+            // Calculate dimensions to fit the entire content on one page
+            const imgWidth = pageWidth;
+            const imgHeight = pageHeight;
+
+            // Add the image to fill the entire page
+            pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+
+            // Hide loading state and show button again
+            loading.style.display = "none";
+            downloadBtn.style.display = "inline-block";
+            
+            // Remove formal PDF styling
+            output.classList.remove("pdf-mode");
+            
+            pdf.save("leave_of_absence.pdf");
+        }).catch(error => {
+            console.error("Error generating PDF:", error);
+            // Hide loading state and show button again
+            loading.style.display = "none";
+            downloadBtn.style.display = "inline-block";
+            
+            // Remove formal PDF styling even on error
+            output.classList.remove("pdf-mode");
+            
+            alert("Error generating PDF. Please try again.");
+        });
+    });
+</script>
+</body>
+</html>
